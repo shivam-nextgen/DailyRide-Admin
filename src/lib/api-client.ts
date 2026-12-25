@@ -25,8 +25,7 @@ function redirectToLoginOnUnauthorized(): void {
   if (typeof window === 'undefined') return;
   const pathname = window.location.pathname;
   if (pathname === '/login') return;
-  const next = encodeURIComponent(pathname + window.location.search);
-  window.location.assign(`/login?next=${next}`);
+  window.location.assign('/login');
 }
 
 async function performRequest<T>(url: string, options: ApiRequestOptions = {}): Promise<T> {

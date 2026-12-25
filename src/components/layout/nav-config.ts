@@ -15,6 +15,7 @@ import {
   Settings,
   Wallet,
   FileCheck2,
+  ShieldCheck,
   Download,
   Bell,
   type LucideIcon,
@@ -59,9 +60,15 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Cities', href: '/cities', icon: Building2 },
       { label: 'Service Areas', href: '/service-areas', icon: MapIcon },
+      { label: 'Document Types', href: '/document-types', icon: FileCheck2 },
+      { label: 'Vehicle Types', href: '/vehicle-types', icon: Car },
       { label: 'City Config', href: '/city-config', icon: Sliders },
       { label: 'Booking Settings', href: '/settings', icon: Settings },
     ],
+  },
+  {
+    title: 'Security & Audit',
+    items: [{ label: 'Audit Logs', href: '/audit-logs', icon: ShieldCheck }],
   },
   {
     title: 'Coming Soon',

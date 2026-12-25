@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Label, NativeSelect } from '@/components/ui/inputs';
-import { Skeleton } from '@/components/ui/table';
+import { BikeLoader } from '@/components/shared/bike-loader';
 import {
   Dialog,
   DialogDescription,
@@ -301,7 +301,9 @@ export function BookingsPageClient() {
           </div>
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             {detailQuery.isLoading ? (
-              <Skeleton className="h-56 w-full" />
+              <div className="py-6">
+                <BikeLoader slogan="Fetching booking details…" />
+              </div>
             ) : detailQuery.error ? (
               <ErrorBanner error={detailQuery.error} onRetry={() => void detailQuery.refetch()} />
             ) : booking ? (

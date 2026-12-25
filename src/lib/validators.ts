@@ -124,6 +124,14 @@ export const cityConfigFormSchema = z.object({
     z.literal(''),
     z.number().int().min(0).max(50_000),
   ]),
+  maxPickupRadiusMeters: z.union([
+    z.literal(''),
+    z.number().int().min(100, 'Minimum pickup radius is 100m').max(10_000, 'Maximum pickup radius is 10,000m'),
+  ]),
+  maxDropRadiusMeters: z.union([
+    z.literal(''),
+    z.number().int().min(100, 'Minimum drop radius is 100m').max(10_000, 'Maximum drop radius is 10,000m'),
+  ]),
   bike: vehicleBandSchema,
   car: vehicleBandSchema,
   reason: z.string().trim().min(3, 'Reason must be at least 3 characters').max(500),

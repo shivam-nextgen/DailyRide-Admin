@@ -48,6 +48,8 @@ describe('cityConfigFormSchema', () => {
     commissionPercent: 7.5,
     minFareRupees: 20,
     maxDetourMeters: 5000,
+    maxPickupRadiusMeters: 1000,
+    maxDropRadiusMeters: 1500,
     bike: { enabled: true, minPricePerKmRupees: '2', maxPricePerKmRupees: '8' },
     car: { enabled: true, minPricePerKmRupees: '', maxPricePerKmRupees: '' },
     reason: 'Q1 fare calibration',
@@ -55,6 +57,22 @@ describe('cityConfigFormSchema', () => {
 
   it('accepts valid city config', () => {
     expect(cityConfigFormSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it('validates pickup and drop corridor radius bounds (100..10000m or empty)', () => {
+    expect(
+      cityConfigFormSchema.safeParse({
+        ...valid,
+        maxPickupRadiusMeters: '',
+        maxDropRadiusMeters: '',
+      }).success,
+    ).toBe(true);
+    expect(
+      cityConfigFormSchema.safeParse({ ...valid, maxPickupRadiusMeters: 50 }).success,
+    ).toBe(false);
+    expect(
+      cityConfigFormSchema.safeParse({ ...valid, maxDropRadiusMeters: 12000 }).success,
+    ).toBe(false);
   });
 
   it('rejects partial vehicle fare bands and min > max', () => {

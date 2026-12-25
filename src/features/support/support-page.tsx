@@ -26,7 +26,7 @@ import { CopyableId } from '@/components/shared/copyable-id';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Label, NativeSelect, Textarea } from '@/components/ui/inputs';
-import { Skeleton } from '@/components/ui/table';
+import { BikeLoader } from '@/components/shared/bike-loader';
 
 interface SupportMessageDto {
   senderKind: 'user' | 'admin';
@@ -235,10 +235,8 @@ export function SupportPageClient() {
           <Card className="lg:col-span-5 overflow-hidden">
             <div className="divide-y max-h-[680px] overflow-y-auto">
               {listQuery.isLoading ? (
-                <div className="space-y-3 p-4">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-16 w-full" />
-                  ))}
+                <div className="p-4">
+                  <BikeLoader slogan="Fetching support queue…" />
                 </div>
               ) : (listQuery.data?.items.length ?? 0) === 0 ? (
                 <div className="p-4">
@@ -297,9 +295,8 @@ export function SupportPageClient() {
                 />
               </CardContent>
             ) : detailQuery.isLoading ? (
-              <CardContent className="space-y-4 p-5">
-                <Skeleton className="h-20 w-full" />
-                <Skeleton className="h-48 w-full" />
+              <CardContent className="p-6">
+                <BikeLoader slogan="Opening ticket thread…" />
               </CardContent>
             ) : detailQuery.error ? (
               <CardContent className="p-5">

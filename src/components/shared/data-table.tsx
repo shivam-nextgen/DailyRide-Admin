@@ -7,7 +7,6 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table';
 import {
-  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -16,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
+import { BikeLoader } from './bike-loader';
 import { EmptyState } from './empty-state';
 import { PaginationBar } from './pagination-bar';
 import type { NormalizedPage } from '@/lib/pagination';
@@ -47,12 +47,9 @@ export function DataTable<TData>({
 
   if (isLoading) {
     return (
-      <Card className="overflow-hidden">
-        <div className="space-y-3 p-4">
-          <Skeleton className="h-8 w-full" />
-          {Array.from({ length: 5 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-11 w-full" />
-          ))}
+      <Card className="p-8">
+        <div className="mx-auto max-w-md">
+          <BikeLoader slogan="Cruising through the records…" />
         </div>
       </Card>
     );

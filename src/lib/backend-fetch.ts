@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { ApiErrorDetail } from './api-types';
 import { buildBackendTargetUrl, normalizeBackendBaseUrl } from './proxy-security';
 
-const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_TIMEOUT_MS = 30_000;
 
 export function getBackendBaseUrl(): string {
   const raw = process.env.BACKEND_API_BASE_URL;

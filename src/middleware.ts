@@ -1,33 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  ADMIN_MCP_COOKIE,
-  ADMIN_TOKEN_COOKIE,
-} from './lib/auth-session';
+import { ADMIN_TOKEN_COOKIE } from './lib/auth-session';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(ADMIN_TOKEN_COOKIE)?.value;
-  const mustChangePassword = request.cookies.get(ADMIN_MCP_COOKIE)?.value === '1';
 
   const isLoginPage = pathname === '/login';
-  const isChangePasswordPage = pathname === '/change-password';
 
   if (!token) {
     if (isLoginPage) {
       return NextResponse.next();
     }
-    const loginUrl = new URL('/login', request.url);
-    if (pathname !== '/') {
-      loginUrl.searchParams.set('next', pathname);
-    }
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (mustChangePassword) {
-    if (isChangePasswordPage) {
-      return NextResponse.next();
-    }
-    return NextResponse.redirect(new URL('/change-password', request.url));
+    return NextResponse.redirect(new URL('/login', request.url));
   }
 
   if (isLoginPage) {

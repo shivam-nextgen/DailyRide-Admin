@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/inputs';
 import { ErrorBanner } from '@/components/shared/error-banner';
+import { BikeLoader } from '@/components/shared/bike-loader';
 import { authApi } from '@/lib/api-client';
 import type { AdminIdentity } from '@/lib/api-types';
 
@@ -27,17 +28,10 @@ interface LoginResponseData {
   expiresInSeconds: number;
 }
 
-function safeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/login')) {
-    return '/';
-  }
-  return raw;
-}
-
 function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [error, setError] = useState<unknown>(null);
+  const [redirecting, setRedirecting] = useState(false);
 
   const {
     register,
@@ -48,6 +42,8 @@ function LoginForm() {
     defaultValues: { email: '', password: '' },
   });
 
+  const busy = isSubmitting || redirecting;
+
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
     try {
@@ -55,19 +51,26 @@ function LoginForm() {
         method: 'POST',
         body: values,
       });
+      setRedirecting(true);
       toast.success(`Welcome back, ${data.admin.name}`);
-      if (data.mustChangePassword) {
-        router.replace('/change-password');
-      } else {
-        router.replace(safeNextPath(searchParams.get('next')));
-      }
-      router.refresh();
+      router.replace('/');
     } catch (err) {
+      setRedirecting(false);
       setError(err);
     }
   });
 
   const appEnv = process.env.NEXT_PUBLIC_APP_ENV ?? 'staging';
+
+  if (busy) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6">
+        <div className="w-full max-w-md">
+          <BikeLoader slogan="Starting the engine — let's hit the road!" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -119,9 +122,9 @@ function LoginForm() {
               ) : null}
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" className="w-full">
               <Lock className="h-4 w-4" />
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
+              Sign in
             </Button>
           </form>
         </CardContent>

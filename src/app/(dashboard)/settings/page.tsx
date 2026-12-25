@@ -14,7 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label, Textarea } from '@/components/ui/inputs';
 import { Switch } from '@/components/ui/switch';
-import { Skeleton } from '@/components/ui/table';
+import { BikeLoader } from '@/components/shared/bike-loader';
+import { ChangePasswordCard } from '@/features/auth/change-password-card';
 
 interface BookingSettings {
   approvalTimeoutMinutes: number;
@@ -108,7 +109,11 @@ export default function BookingSettingsPage() {
       />
 
       {settingsQuery.isLoading ? (
-        <Skeleton className="h-96 w-full" />
+        <Card className="p-8">
+          <div className="mx-auto max-w-md">
+            <BikeLoader slogan="Loading booking settings…" />
+          </div>
+        </Card>
       ) : settingsQuery.error ? (
         <ErrorBanner error={settingsQuery.error} onRetry={() => void settingsQuery.refetch()} />
       ) : (
@@ -249,6 +254,8 @@ export default function BookingSettingsPage() {
           </Card>
         </div>
       )}
+
+      <ChangePasswordCard />
 
       <ConfirmDialog
         open={confirmOpen}

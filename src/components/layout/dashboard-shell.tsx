@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   LogOut,
@@ -12,6 +12,7 @@ import {
   X,
   KeyRound,
   Shield,
+  Loader2,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { authApi } from '@/lib/api-client';
 import type { AdminSessionMeta } from '@/lib/api-types';
+import { BikeLoader } from '@/components/shared/bike-loader';
 
 export function useAdminSession() {
   return useQuery({
@@ -33,6 +35,11 @@ export function useAdminSession() {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   return (
     <div className="flex h-full flex-col">
@@ -57,21 +64,29 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 item.href === '/'
                   ? pathname === '/'
                   : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const isPending = pendingHref === item.href && !isActive;
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={onNavigate}
+                  onClick={() => {
+                    if (!isActive) setPendingHref(item.href);
+                    onNavigate?.();
+                  }}
                   className={cn(
                     'flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
-                    isActive
+                    isActive || isPending
                       ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                       : 'text-sidebar-foreground hover:bg-muted',
                   )}
                 >
                   <span className="flex items-center gap-2.5 truncate">
-                    <Icon className="h-4 w-4 shrink-0" />
+                    {isPending ? (
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    ) : (
+                      <Icon className="h-4 w-4 shrink-0" />
+                    )}
                     <span className="truncate">{item.label}</span>
                   </span>
                   {item.pending ? (
@@ -102,14 +117,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await authApi('logout', { method: 'POST' });
+      await Promise.all([
+        authApi('logout', { method: 'POST' }),
+        new Promise((resolve) => setTimeout(resolve, 1100)),
+      ]);
       queryClient.clear();
       router.replace('/login');
-      router.refresh();
     } catch {
-      toast.error('Could not sign out cleanly. Please try again.');
-    } finally {
       setLoggingOut(false);
+      toast.error('Could not sign out cleanly. Please try again.');
     }
   };
 
@@ -183,7 +199,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </Button>
 
             <Button variant="ghost" size="icon" asChild title="Change password">
-              <Link href="/change-password" aria-label="Change password">
+              <Link href="/settings#security" aria-label="Change password">
                 <KeyRound className="h-4 w-4" />
               </Link>
             </Button>
@@ -202,6 +218,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">{children}</main>
       </div>
+
+      {loggingOut ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background p-6">
+          <div className="w-full max-w-md">
+            <BikeLoader slogan="Parking the Bullet — ride safe, see you soon!" />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

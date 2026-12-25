@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label, NativeSelect, Textarea } from '@/components/ui/inputs';
 import { Switch } from '@/components/ui/switch';
-import { Skeleton } from '@/components/ui/table';
+import { BikeLoader } from '@/components/shared/bike-loader';
 import { Badge } from '@/components/ui/badge';
 
 interface CityOption {
@@ -44,6 +44,8 @@ interface CityConfigDto {
   commissionBasisPoints: number;
   minFarePaise: number;
   maxDetourMeters: number | null;
+  maxPickupRadiusMeters?: number | null;
+  maxDropRadiusMeters?: number | null;
   effectiveMaxDetourMeters: number;
   vehicles: { BIKE: VehicleConfig; CAR: VehicleConfig };
   reason: string;
@@ -60,6 +62,8 @@ export default function CityConfigPage() {
   const [commissionPercent, setCommissionPercent] = useState('10');
   const [minFareRupees, setMinFareRupees] = useState('20');
   const [maxDetourMeters, setMaxDetourMeters] = useState('');
+  const [maxPickupRadiusMeters, setMaxPickupRadiusMeters] = useState('');
+  const [maxDropRadiusMeters, setMaxDropRadiusMeters] = useState('');
   const [bikeEnabled, setBikeEnabled] = useState(true);
   const [bikeMin, setBikeMin] = useState('');
   const [bikeMax, setBikeMax] = useState('');
@@ -99,6 +103,16 @@ export default function CityConfigPage() {
     setCommissionPercent(String(cfg.commissionPercent));
     setMinFareRupees(paiseToRupeesInput(cfg.minFarePaise));
     setMaxDetourMeters(cfg.maxDetourMeters === null ? '' : String(cfg.maxDetourMeters));
+    setMaxPickupRadiusMeters(
+      cfg.maxPickupRadiusMeters === null || cfg.maxPickupRadiusMeters === undefined
+        ? ''
+        : String(cfg.maxPickupRadiusMeters),
+    );
+    setMaxDropRadiusMeters(
+      cfg.maxDropRadiusMeters === null || cfg.maxDropRadiusMeters === undefined
+        ? ''
+        : String(cfg.maxDropRadiusMeters),
+    );
     setBikeEnabled(cfg.vehicles.BIKE.enabled);
     setBikeMin(paiseToRupeesInput(cfg.vehicles.BIKE.minPricePerKmPaise));
     setBikeMax(paiseToRupeesInput(cfg.vehicles.BIKE.maxPricePerKmPaise));
@@ -115,6 +129,10 @@ export default function CityConfigPage() {
       commissionPercent: Number(commissionPercent),
       minFareRupees: Number(minFareRupees),
       maxDetourMeters: maxDetourMeters.trim() === '' ? '' : Number(maxDetourMeters),
+      maxPickupRadiusMeters:
+        maxPickupRadiusMeters.trim() === '' ? '' : Number(maxPickupRadiusMeters),
+      maxDropRadiusMeters:
+        maxDropRadiusMeters.trim() === '' ? '' : Number(maxDropRadiusMeters),
       bike: {
         enabled: bikeEnabled,
         minPricePerKmRupees: bikeMin,
@@ -141,6 +159,10 @@ export default function CityConfigPage() {
         commissionPercent: v.commissionPercent,
         minFarePaise: rupeesToPaise(v.minFareRupees),
         maxDetourMeters: v.maxDetourMeters === '' ? null : v.maxDetourMeters,
+        maxPickupRadiusMeters:
+          v.maxPickupRadiusMeters === '' ? null : v.maxPickupRadiusMeters,
+        maxDropRadiusMeters:
+          v.maxDropRadiusMeters === '' ? null : v.maxDropRadiusMeters,
         vehicles: {
           BIKE: {
             enabled: v.bike.enabled,
@@ -252,7 +274,11 @@ export default function CityConfigPage() {
       {!selectedCityId ? (
         <EmptyState title="Select a city" description="Choose a city above to view or publish its configuration." />
       ) : configQuery.isLoading ? (
-        <Skeleton className="h-96 w-full" />
+        <Card className="p-8">
+          <div className="mx-auto max-w-md">
+            <BikeLoader slogan="Loading city configuration…" />
+          </div>
+        </Card>
       ) : isMissingConfig ? (
         <EmptyState
           title="No active configuration for this city"
@@ -306,6 +332,9 @@ export default function CityConfigPage() {
                     value={minFareRupees}
                     onChange={(e) => setMinFareRupees(e.target.value)}
                   />
+                  <p className="text-[11px] text-muted-foreground">
+                    Default floor is ₹20 (2000 paise) enforced on ride publish, update & recurring rides.
+                  </p>
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label>Max Detour Meters (leave empty for unset / 0m)</Label>
@@ -317,6 +346,43 @@ export default function CityConfigPage() {
                     value={maxDetourMeters}
                     onChange={(e) => setMaxDetourMeters(e.target.value)}
                   />
+                  <p className="text-[11px] text-muted-foreground">
+                    Separate from pickup/drop corridor radius limits below.
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Max Pickup Radius (meters)</Label>
+                  <Input
+                    type="number"
+                    min={100}
+                    max={10000}
+                    placeholder="100–10000 (optional)"
+                    value={maxPickupRadiusMeters}
+                    onChange={(e) => setMaxPickupRadiusMeters(e.target.value)}
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Max distance from route for passenger pickup
+                    {maxPickupRadiusMeters.trim() !== '' && Number.isFinite(Number(maxPickupRadiusMeters))
+                      ? ` · ${(Number(maxPickupRadiusMeters) / 1000).toFixed(2)} km`
+                      : ''}
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Max Drop Radius (meters)</Label>
+                  <Input
+                    type="number"
+                    min={100}
+                    max={10000}
+                    placeholder="100–10000 (optional)"
+                    value={maxDropRadiusMeters}
+                    onChange={(e) => setMaxDropRadiusMeters(e.target.value)}
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Max distance from route for passenger drop
+                    {maxDropRadiusMeters.trim() !== '' && Number.isFinite(Number(maxDropRadiusMeters))
+                      ? ` · ${(Number(maxDropRadiusMeters) / 1000).toFixed(2)} km`
+                      : ''}
+                  </p>
                 </div>
               </div>
             </CardContent>

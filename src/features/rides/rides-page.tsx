@@ -17,7 +17,7 @@ import { CopyableId } from '@/components/shared/copyable-id';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Label, NativeSelect } from '@/components/ui/inputs';
-import { Skeleton } from '@/components/ui/table';
+import { BikeLoader } from '@/components/shared/bike-loader';
 import {
   Dialog,
   DialogDescription,
@@ -250,7 +250,9 @@ export function RidesPageClient() {
           </div>
           <div className="flex-1 overflow-y-auto px-6 py-5">
             {detailQuery.isLoading ? (
-              <Skeleton className="h-48 w-full" />
+              <div className="py-6">
+                <BikeLoader slogan="Fetching ride details…" />
+              </div>
             ) : detailQuery.error ? (
               <ErrorBanner error={detailQuery.error} onRetry={() => void detailQuery.refetch()} />
             ) : ride ? (

@@ -19,7 +19,7 @@ import { MapPreview } from '@/components/shared/map-preview';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label, NativeSelect, Textarea } from '@/components/ui/inputs';
-import { Skeleton } from '@/components/ui/table';
+import { BikeLoader } from '@/components/shared/bike-loader';
 import {
   Dialog,
   DialogContent,
@@ -84,6 +84,7 @@ export function SosPageClient() {
       return normalizePaginatedResponse<SosAlertDto>(raw);
     },
     refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
   });
 
   const selected =
@@ -179,10 +180,8 @@ export function SosPageClient() {
           <Card className="lg:col-span-5 overflow-hidden">
             <div className="divide-y max-h-[680px] overflow-y-auto">
               {listQuery.isLoading ? (
-                <div className="space-y-3 p-4">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-16 w-full" />
-                  ))}
+                <div className="p-4">
+                  <BikeLoader slogan="Scanning live SOS alerts…" />
                 </div>
               ) : (listQuery.data?.items.length ?? 0) === 0 ? (
                 <div className="p-4">
